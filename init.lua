@@ -123,6 +123,15 @@ map("n", "<leader>zf", function()
   runner.run("zig test " .. vim.fn.shellescape(vim.fn.expand("%:p")))
 end, { desc = "Zig: test current file" })
 
+-- Spring Boot runner log toggle & stop (works from any buffer, including Vue)
+map("n", "<leader>jl", function()
+  runner.toggle("spring", 16)
+end, { desc = "Java: toggle Spring Boot logs" })
+
+map("n", "<leader>jx", function()
+  runner.stop("spring")
+end, { desc = "Java: stop Spring Boot" })
+
 -- ----------------------------------------------------------------------------
 -- Frontend (Vue / TS) Test Helpers (Vitest / npm)
 -- ----------------------------------------------------------------------------

@@ -145,11 +145,21 @@ local config = {
     bundles = bundles,
   },
   on_attach = function(_, bufnr)
+    local spring_profile = vim.g.spring_profile or "local"
+    local spring_vm_args = "-Dspring.profiles.active=" .. spring_profile
+    if vim.g.spring_jvm_args and vim.g.spring_jvm_args ~= "" then
+      spring_vm_args = spring_vm_args .. " " .. vim.g.spring_jvm_args
+    end
+
     -- Enable DAP & JUnit test runner when debug bundles are installed
     if #debug_jars > 0 then
       jdtls.setup_dap({ hotcodereplace = "auto" })
       pcall(function()
-        require("jdtls.dap").setup_dap_main_class_configs()
+        require("jdtls.dap").setup_dap_main_class_configs({
+          config_overrides = {
+            vmArgs = spring_vm_args,
+          },
+        })
       end)
     end
 
@@ -179,6 +189,20 @@ local config = {
     map("n", "<leader>jb", function()
       runner.run(mvn_cmd .. " test-compile", { cwd = root_dir })
     end, "Maven test-compile")
+
+    -- Spring Boot run (runs in its own slot so tests don't kill it;
+    -- toggle logs with <leader>jl and stop with <leader>jx from any buffer)
+    map("n", "<leader>jr", function()
+      local cmd_str = mvn_cmd
+        .. " spring-boot:run -Dspring-boot.run.profiles="
+        .. vim.fn.shellescape(spring_profile)
+      if vim.g.spring_jvm_args and vim.g.spring_jvm_args ~= "" then
+        cmd_str = cmd_str
+          .. " -Dspring-boot.run.jvmArguments="
+          .. vim.fn.shellescape(vim.g.spring_jvm_args)
+      end
+      runner.run(cmd_str, { cwd = root_dir, name = "spring", height = 16 })
+    end, "Run Spring Boot (" .. spring_profile .. ")")
 
     -- Optional manual IntelliJ CLI formatter using raw IntelliJ Code Style XML
     vim.api.nvim_buf_create_user_command(bufnr, "JavaFormatIdea", function()

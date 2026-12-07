@@ -64,14 +64,17 @@ Press `<Space>` and pause to open the `which-key` popup at any time.
 | `<leader>jo` | Java: organize imports | `Ctrl+Alt+O` |
 | `<leader>jv` / `jc` / `jm` | Java: extract var / const / method | `Ctrl+Alt+V/C/M` |
 
-### Testing & Debugging
+### Spring Boot, Testing & Debugging
 | Key | Action |
 | --- | --- |
+| `<leader>jr` | Run / restart Spring Boot (`local` profile) |
+| `<leader>jl` | Toggle Spring Boot log window (keeps app running) |
+| `<leader>jx` | Stop Spring Boot |
 | `<leader>tn` | Java: run/debug nearest `@Test` method (JUnit) |
 | `<leader>tf` | Run tests in current file (Java JUnit class / Vue Vitest) |
 | `<leader>ts` | Run full test suite (Maven `test` / frontend `npm test`) |
 | `<leader>db` / `dB` | Toggle breakpoint / conditional breakpoint |
-| `<leader>dc` | Debug: continue / start |
+| `<leader>dc` | Debug: start Spring Boot (`local` profile) or continue |
 | `<leader>do` / `di` / `dO` | Step over (`F8`) / step into (`F7`) / step out (`Shift+F8`) |
 | `<leader>du` / `de` / `dt` | Toggle DAP UI / eval expression / terminate |
 

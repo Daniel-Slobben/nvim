@@ -13,6 +13,10 @@
 -- Explicit Java binary for jdtls if JAVA_HOME is not set or points to an older JDK.
 -- vim.g.jdtls_java_bin = "/usr/lib/jvm/java-25/bin/java"
 
+-- Spring Boot profile & optional extra JVM args for <leader>jr & DAP debugging
+-- vim.g.spring_profile = "local"
+-- vim.g.spring_jvm_args = "-Xmx512m"
+
 -- Company Java code style formatter (Eclipse XML exported from IntelliJ).
 -- See README.md for the one-time export steps from IntelliJ Code Style XML.
 -- vim.g.java_formatter_xml = vim.fn.expand("~/work/company-eclipse-style.xml")
