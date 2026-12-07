@@ -1,0 +1,24 @@
+-- ============================================================================
+-- Machine / Work-Specific Overrides (copy to lua/local.lua; gitignored)
+-- ============================================================================
+-- Copy this file to `lua/local.lua` on your VDI (or Mac) to customize
+-- machine-specific settings without committing work paths to git.
+
+-- Set to false if your VDI terminal does not have a Nerd Font installed.
+-- vim.g.have_nerd_font = false
+
+-- JVM heap limit for jdtls (default: "1G" for low-RAM VDIs; bump to "2G" if needed).
+-- vim.g.jdtls_xmx = "1G"
+
+-- Explicit Java binary for jdtls if JAVA_HOME is not set or points to an older JDK.
+-- vim.g.jdtls_java_bin = "/usr/lib/jvm/java-25/bin/java"
+
+-- Company Java code style formatter (Eclipse XML exported from IntelliJ).
+-- See README.md for the one-time export steps from IntelliJ Code Style XML.
+-- vim.g.java_formatter_xml = vim.fn.expand("~/work/company-eclipse-style.xml")
+-- vim.g.java_formatter_profile = "CompanyStyle" -- optional if the XML has multiple profiles
+
+-- Optional: path to IntelliJ IDEA CLI & raw IntelliJ Code Style XML for
+-- manual `:JavaFormatIdea` formatting (slower than Eclipse XML on save).
+-- vim.g.idea_bin = "/opt/idea/bin/idea.sh"
+-- vim.g.idea_formatter_xml = vim.fn.expand("~/work/company-intellij-style.xml")

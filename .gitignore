@@ -1,0 +1,9 @@
+# Machine/work-specific overrides (never commit company paths or settings)
+lua/local.lua
+
+# OS / editor artifacts
+.DS_Store
+.nvimlog
+*.swp
+*.swo
+*~

@@ -1,15 +1,21 @@
 -- ============================================================================
--- Neovim 0.11+ Config (Zig / AoC 2026)
+-- Neovim 0.11+ Config (Vue + Java Spring Boot / Zig AoC)
 -- ============================================================================
 
 -- Leader keys (must be set before loading plugins)
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
+-- Default to Nerd Font icons (override to false in lua/local.lua if unavailable)
+vim.g.have_nerd_font = true
+
 -- Disable Neovim's built-in zig.vim auto-format & quickfix popup on save;
--- we use ZLS formatting on save instead (configured in lua/lsp.lua).
+-- we use ZLS formatting on save via conform.nvim instead.
 vim.g.zig_fmt_autosave = 0
 vim.g.zig_fmt_parse_errors = 0
+
+-- Load optional untracked machine/work overrides (see lua/local.lua.example)
+pcall(require, "local")
 
 -- ----------------------------------------------------------------------------
 -- Core Editor Options
@@ -23,7 +29,7 @@ opt.cursorline = true
 opt.scrolloff = 8
 opt.wrap = false
 
--- Indentation (Zig standard: 4 spaces)
+-- Indentation (4 spaces default for Java & Zig; 2 spaces set per-filetype below)
 opt.tabstop = 4
 opt.shiftwidth = 4
 opt.softtabstop = 4
@@ -49,6 +55,34 @@ opt.clipboard = "unnamedplus"
 opt.undofile = true
 
 -- ----------------------------------------------------------------------------
+-- Per-Filetype Indentation (2 spaces for web / config / Lua files)
+-- ----------------------------------------------------------------------------
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("UserIndentSettings", { clear = true }),
+  pattern = {
+    "lua",
+    "vue",
+    "typescript",
+    "javascript",
+    "typescriptreact",
+    "javascriptreact",
+    "html",
+    "css",
+    "scss",
+    "json",
+    "jsonc",
+    "yaml",
+    "xml",
+    "markdown",
+  },
+  callback = function()
+    vim.opt_local.tabstop = 2
+    vim.opt_local.shiftwidth = 2
+    vim.opt_local.softtabstop = 2
+  end,
+})
+
+-- ----------------------------------------------------------------------------
 -- General Keymaps
 -- ----------------------------------------------------------------------------
 local map = vim.keymap.set
@@ -69,46 +103,57 @@ map("v", ">", ">gv", { desc = "Indent right" })
 -- Quick save
 map("n", "<leader>w", "<cmd>write<CR>", { desc = "Save file" })
 
--- Terminal mode: Esc exits to normal mode
+-- Terminal mode: double Esc exits to normal mode
 map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 
 -- ----------------------------------------------------------------------------
 -- Zig Quick Run / Test Helpers (AoC workflow)
 -- ----------------------------------------------------------------------------
-local zig_term_buf = nil
-local zig_term_win = nil
-
-local function run_in_split(cmd)
-  vim.cmd("write")
-  if zig_term_win and vim.api.nvim_win_is_valid(zig_term_win) then
-    vim.api.nvim_win_close(zig_term_win, true)
-  end
-  if zig_term_buf and vim.api.nvim_buf_is_valid(zig_term_buf) then
-    vim.api.nvim_buf_delete(zig_term_buf, { force = true })
-  end
-
-  vim.cmd("botright 14split")
-  zig_term_win = vim.api.nvim_get_current_win()
-  vim.cmd("terminal " .. cmd)
-  zig_term_buf = vim.api.nvim_get_current_buf()
-  vim.keymap.set("n", "q", "<cmd>close<CR>", { buffer = zig_term_buf, desc = "Close runner" })
-  vim.cmd("stopinsert")
-end
+local runner = require("runner")
 
 map("n", "<leader>zr", function()
-  run_in_split("zig build run")
+  runner.run("zig build run")
 end, { desc = "Zig: build & run" })
 
 map("n", "<leader>zt", function()
-  run_in_split("zig build test")
+  runner.run("zig build test")
 end, { desc = "Zig: build & test" })
 
 map("n", "<leader>zf", function()
-  run_in_split("zig test " .. vim.fn.shellescape(vim.fn.expand("%")))
+  runner.run("zig test " .. vim.fn.shellescape(vim.fn.expand("%:p")))
 end, { desc = "Zig: test current file" })
+
+-- ----------------------------------------------------------------------------
+-- Frontend (Vue / TS) Test Helpers (Vitest / npm)
+-- ----------------------------------------------------------------------------
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("UserFrontendTests", { clear = true }),
+  pattern = { "vue", "typescript", "javascript", "typescriptreact", "javascriptreact" },
+  callback = function(event)
+    local buf = event.buf
+
+    local function frontend_root()
+      local pkg = vim.fs.find("package.json", {
+        path = vim.fs.dirname(vim.api.nvim_buf_get_name(buf)),
+        upward = true,
+      })[1]
+      return pkg and vim.fs.dirname(pkg) or vim.fn.getcwd()
+    end
+
+    map("n", "<leader>tf", function()
+      local file = vim.api.nvim_buf_get_name(buf)
+      runner.run("npx vitest run " .. vim.fn.shellescape(file), { cwd = frontend_root() })
+    end, { buffer = buf, desc = "Test: current file (vitest)" })
+
+    map("n", "<leader>ts", function()
+      runner.run("npm test -- --run", { cwd = frontend_root() })
+    end, { buffer = buf, desc = "Test: full frontend suite" })
+  end,
+})
 
 -- Highlight on yank
 vim.api.nvim_create_autocmd("TextYankPost", {
+  group = vim.api.nvim_create_augroup("UserHighlightYank", { clear = true }),
   callback = function()
     vim.hl.on_yank()
   end,
@@ -140,5 +185,5 @@ require("lazy").setup("plugins", {
   change_detection = { notify = false },
 })
 
--- Native Neovim 0.11 LSP setup (ZLS)
+-- Native Neovim 0.11 LSP setup (Vue, TS, ESLint, Zig)
 require("lsp")
