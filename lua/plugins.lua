@@ -27,6 +27,33 @@ return {
       { "<leader>e", "<cmd>Neotree toggle reveal<CR>", desc = "Toggle file explorer" },
     },
     opts = {
+      default_component_configs = not has_nerd_font and {
+        indent = {
+          with_expanders = false,
+        },
+        icon = {
+          folder_closed = "▸",
+          folder_open = "▾",
+          folder_empty = "▹",
+          default = "·",
+        },
+        modified = {
+          symbol = "[+]",
+        },
+        git_status = {
+          symbols = {
+            added = "+",
+            modified = "~",
+            deleted = "x",
+            renamed = "->",
+            untracked = "?",
+            ignored = "/",
+            unstaged = "U",
+            staged = "S",
+            conflict = "!",
+          },
+        },
+      } or {},
       filesystem = {
         follow_current_file = { enabled = true },
         filtered_items = {
@@ -114,7 +141,9 @@ return {
         },
         auto_install = true,
         highlight = { enable = true },
-        indent = { enable = true },
+        -- Disabled: Treesitter's experimental indent often drops <CR> to column 0
+        -- in Java/Vue; Neovim's built-in filetype indent handles Java/Vue/TS/Zig cleanly.
+        indent = { enable = false },
       })
     end,
   },
@@ -232,6 +261,15 @@ return {
     end,
   },
 
+  -- Auto-close brackets & quotes + smart <Enter> block expansion
+  {
+    "windwp/nvim-autopairs",
+    event = "InsertEnter",
+    opts = {
+      check_ts = true,
+    },
+  },
+
   -- Auto-completion & signature help
   {
     "saghen/blink.cmp",
@@ -299,6 +337,8 @@ return {
       options = {
         theme = "auto",
         icons_enabled = has_nerd_font,
+        component_separators = has_nerd_font and { left = "", right = "" } or { left = "|", right = "|" },
+        section_separators = has_nerd_font and { left = "", right = "" } or { left = "", right = "" },
       },
     },
   },
